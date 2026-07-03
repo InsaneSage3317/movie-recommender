@@ -1,9 +1,16 @@
 import streamlit as st
 import pickle
 import pandas as pd
+import urllib.request
+import os
 
 movies = pickle.load(open('movies.pkl', 'rb'))
-similarity = pickle.load(open('similarity.pkl', 'rb'))
+similarity_filename = 'similarity.pkl'
+if not os.path.exists(similarity_filename):
+    with st.spinner("Fetching data, please wait...."):
+        HF_URL = "https://huggingface.co/datasets/abhilesh-3/movie-similarity-matrix/resolve/main/similarity.pkl?download=true"
+        urllib.request.urlretrieve(HF_URL, similarity_filename)
+similarity = pickle.load(open(similarity_filename, 'rb'))
 
 def recommend(movie):
   movie_index = movies[movies['title'] == movie].index[0]
